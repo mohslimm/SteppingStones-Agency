@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { getProjects, createProject } = require('../controllers/projectController');
+const { getProjects, getProjectById, createProject } = require('../controllers/projectController');
 const { protect } = require('../middleware/authMiddleware');
 const { upload } = require('../config/cloudinary');
 
@@ -10,5 +10,8 @@ router.route('/')
     { name: 'image', maxCount: 1 },
     { name: 'gallery', maxCount: 10 }
   ]), createProject);
+
+router.route('/:id')
+  .get(getProjectById);
 
 module.exports = router;

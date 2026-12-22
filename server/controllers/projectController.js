@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Project = require('../models/Project');
 const { PROJECTS } = require('../seedProjects');
 
@@ -29,6 +30,37 @@ const getProjects = async (req, res) => {
       data: PROJECTS,
       warning: 'Delivered via master static cache'
     });
+  }
+};
+
+// @desc    Get single project by ID
+// @route   GET /api/projects/:id
+// @access  Public
+const getProjectById = async (req, res) => {
+  const { id } = req.params;
+
+  if (!id || typeof id !== 'string') {
+    return res.status(400).json({ success: false, error: 'Invalid project ID' });
+  }
+
+  try {
+    let project = null;
+
+    if (Project.db?.readyState === 1 && mongoose.Types.ObjectId.isValid(id)) {
+      project = await Project.findById(id).lean();
+    }
+
+    if (!project) {
+      project = PROJECTS.find((p) => String(p._id || '') === id) || null;
+    }
+
+    if (!project) {
+      return res.status(404).json({ success: false, error: 'Project not found' });
+    }
+
+    return res.status(200).json({ success: true, data: project });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
   }
 };
 
@@ -70,5 +102,6 @@ const createProject = async (req, res) => {
 
 module.exports = {
   getProjects,
+  getProjectById,
   createProject
 };
